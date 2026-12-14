@@ -15,7 +15,7 @@ from backend.schemas import Airport
 from backend.database import SessionLocal, engine, Base
 
 from backend.services import recommendation_service
-from backend.services.notam_service import get_notams, NotamServiceError
+from backend.services.notam_service import get_notams, get_notams_or_none, NotamServiceError
 from backend.services.weather_service import get_weather_data, get_enroute_weather_warnings
 from backend.services.airport_service import get_airport_by_icao
 
@@ -160,8 +160,9 @@ def get_briefing(
         dest_weather = get_weather_data(destination)
 
         # Get NOTAMs
-        dep_notams = get_notams(departure)
-        dest_notams = get_notams(destination)
+        # Missing NOTAMs don't sink the briefing; the recommendation flags the gap.
+        dep_notams = get_notams_or_none(departure) or []
+        dest_notams = get_notams_or_none(destination) or []
 
         # Get route information and recommendation
         try:

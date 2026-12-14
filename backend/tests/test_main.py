@@ -1,3 +1,4 @@
+import json
 """
 Unit tests for the FastAPI endpoints
 """
@@ -164,6 +165,14 @@ def test_briefing_endpoint_service_error(mock_airport_details, mock_weather_data
         patch('backend.services.weather_service.get_weather_data', return_value=mock_weather_data),
         patch('backend.services.notam_service.get_notams', side_effect=NotamServiceError("NOTAM service down"))
     ):
-        response = client.get("/api/briefing?departure=KXXX&destination=KYYY")
-        assert response.status_code == 503  # Service unavailable for NOTAM errors
-        assert "NOTAM service error" in response.json()["detail"]
+        prefs = json.dumps({
+            "ratings": ["PRIVATE"], "flight_rules": "VFR",
+            "day_minimums": {"visibility_sm": 5.0, "ceiling_ft": 3000, "wind_speed_kts": 20, "crosswind_component_kts": 10},
+            "night_minimums": {"visibility_sm": 7.0, "ceiling_ft": 5000, "wind_speed_kts": 15, "crosswind_component_kts": 8},
+        })
+        response = client.get(f"/api/briefing?departure=KXXX&destination=KYYY&pilot_preferences={prefs}")
+        # A NOTAM outage no longer fails the briefing: it still returns, flags the gap, and lists no NOTAMs.
+        assert response.status_code == 200
+        body = response.json()
+        assert body["notams"] == {"departure": [], "destination": []}
+        assert any("NOTAMs for KXXX could not be retrieved" in r for r in body["recommendation"]["reasons"])

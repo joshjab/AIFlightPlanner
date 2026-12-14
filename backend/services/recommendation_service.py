@@ -47,8 +47,13 @@ def get_recommendation(
         enroute_warnings = weather_service.get_enroute_weather_warnings()
 
         # Get NOTAMs
-        dep_notams = notam_service.get_notams(departure_icao)
-        arr_notams = notam_service.get_notams(arrival_icao)
+        dep_notams = notam_service.get_notams_or_none(departure_icao)
+        arr_notams = notam_service.get_notams_or_none(arrival_icao)
+        for icao, notams in ((departure_icao, dep_notams), (arrival_icao, arr_notams)):
+            if notams is None:
+                reasons.append(f"NOTAMs for {icao} could not be retrieved. Check them yourself before you fly.")
+        dep_notams = dep_notams or []
+        arr_notams = arr_notams or []
 
         # Process weather data into conditions
         dep_conditions = _process_weather_data(dep_weather, departure_icao)

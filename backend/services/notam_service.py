@@ -272,3 +272,15 @@ if __name__ == "__main__":
             #print(notam['icao_message'])
     except NotamServiceError as e:
         print(f"Caught NOTAM Service Error: {e}")
+
+def get_notams_or_none(icao_code: str) -> Optional[List[Dict[str, Any]]]:
+    """get_notams, but None instead of an error when the FAA NOTAM search can't be reached.
+
+    The FAA site refuses some networks (it returns 403 to cloud servers), and a briefing
+    should still show the weather rather than fail outright. Callers flag the gap to the pilot.
+    """
+    try:
+        return get_notams(icao_code)
+    except NotamServiceError as e:
+        logger.error(f"NOTAMs unavailable for {icao_code}: {e}")
+        return None
