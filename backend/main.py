@@ -5,7 +5,6 @@ from fastapi import FastAPI, HTTPException, Query, Depends
 from fastapi.middleware.cors import CORSMiddleware 
 from sqlalchemy.orm import Session 
 
-from backend.scripts.populate_airport_data import populate_airport_data
 from backend.models.briefing import (
     BriefingRequest, BriefingResponse, NotamInfo,
     WeatherInfo, RouteInfo, RecommendationInfo
@@ -66,7 +65,7 @@ def get_notams_endpoint(icao_code: str):
 
 # --- NEW ENDPOINT ---
 @app.get("/api/airports_all", response_model=List[str])
-async def get_all_airport_icaos():
+def get_all_airport_icaos():
     """
     Fetches a list of all airport ICAO codes from the database.
     """
@@ -82,10 +81,12 @@ async def get_all_airport_icaos():
         print(f"Error fetching airport list: {e}")
         # Handle potential database errors
         raise HTTPException(status_code=500, detail="Internal server error fetching airport list")
-    
+    finally:
+        db.close()
+
 
 @app.get("/api/airports", response_model=List[str])
-async def get_airport_icaos(
+def get_airport_icaos(
     q: Optional[str] = Query(None, min_length=1, max_length=4, description="Search query for ICAO code")
 ):
     """
@@ -107,9 +108,11 @@ async def get_airport_icaos(
     except Exception as e:
         print(f"Error fetching airport list: {e}")
         raise HTTPException(status_code=500, detail="Internal server error fetching airport list")
+    finally:
+        db.close()
 
 @app.get("/api/briefing", response_model=BriefingResponse)
-async def get_briefing(
+def get_briefing(
     departure: str = Query(..., min_length=4, max_length=4, description="Departure airport ICAO code"),
     destination: str = Query(..., min_length=4, max_length=4, description="Destination airport ICAO code"),
     pilot_preferences: str = Query(None, description="Optional pilot preferences for Go/No-Go as JSON string"),

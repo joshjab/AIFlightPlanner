@@ -20,7 +20,7 @@ def get_weather_data(icao_code: str) -> dict:
     try:
         # Get METAR data
         try:
-            metar_response = requests.get(metar_url)
+            metar_response = requests.get(metar_url, timeout=10)
             metar_response.raise_for_status()
             metar_data = metar_response.json()
         except (requests.exceptions.RequestException, requests.exceptions.JSONDecodeError) as e:
@@ -29,7 +29,7 @@ def get_weather_data(icao_code: str) -> dict:
 
         # Get TAF data
         try:
-            taf_response = requests.get(taf_url)
+            taf_response = requests.get(taf_url, timeout=10)
             taf_response.raise_for_status()
             taf_data = taf_response.json()
         except (requests.exceptions.RequestException, requests.exceptions.JSONDecodeError) as e:
@@ -60,7 +60,7 @@ def get_enroute_weather_warnings() -> list[str]:
 
     sigmet_url = f"{AWC_API_BASE_URL}/airsigmet?format=json"
     try:
-        response = requests.get(sigmet_url)
+        response = requests.get(sigmet_url, timeout=10)
         response.raise_for_status()
         sigmet_data = response.json()
         result = [sigmet.get("rawSigmet", "") for sigmet in sigmet_data]

@@ -61,7 +61,7 @@ class NotamSession:
 
         try:
             # Step 1: Load the main NOTAM search page
-            response = self.session.get(f"{BASE_URL}/notamSearch/")
+            response = self.session.get(f"{BASE_URL}/notamSearch/", timeout=15)
             response.raise_for_status()
             logger.info(f"Initial request status code: {response.status_code}")
             logger.info(f"Initial cookies: {[cookie.name for cookie in self.session.cookies]}")
@@ -79,7 +79,8 @@ class NotamSession:
                 headers={
                     "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
                     "Content-Length": "11"  # Length of "agreed=true"
-                }
+                },
+                timeout=15,
             )
             response.raise_for_status()
             logger.info(f"Session initialization status code: {response.status_code}")
@@ -153,7 +154,7 @@ def get_notams(icao_code: str) -> List[Dict[str, Any]]:
             _notam_session.initialize()
 
         # Step 1: Load the SPA page
-        response = _notam_session.session.get(APP_URL)
+        response = _notam_session.session.get(APP_URL, timeout=15)
         response.raise_for_status()
         logger.info("Loaded SPA page")
 
@@ -206,7 +207,7 @@ def get_notams(icao_code: str) -> List[Dict[str, Any]]:
         })
 
         # Make the POST request to get NOTAMs
-        response = _notam_session.session.post(SEARCH_URL, data=payload)
+        response = _notam_session.session.post(SEARCH_URL, data=payload, timeout=15)
         response.raise_for_status()
         
         logger.info(f"Search response status: {response.status_code}")

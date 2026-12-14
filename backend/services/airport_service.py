@@ -2,7 +2,6 @@ from typing import List, Set, Dict, Any, Union
 from sqlalchemy.orm import Session
 from backend.schemas import Airport
 from backend.database import SessionLocal, engine, Base
-from backend.scripts.populate_airport_data import populate_airport_data
 
 def get_airport(db: Session, icao_code: str):
     """
@@ -85,6 +84,7 @@ def get_runway_idents(runway_data: Union[str, List[Dict[str, Any]]]) -> Set[str]
     return idents
 
 if __name__ == "__main__":
+    from backend.scripts.populate_airport_data import populate_airport_data
     print("--- Testing Airport Service ---")
     # Ensure database tables are created
     Base.metadata.create_all(bind=engine)

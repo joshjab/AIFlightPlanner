@@ -7,10 +7,11 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     # Run the app using its full package path
-    command: gunicorn -w 4 -k uvicorn.workers.UvicornWorker backend.main:app -b 0.0.0.0:8003
+    command: uvicorn backend.main:app --host 0.0.0.0 --port 8003 --workers 1
     volumes:
       # Mount the backend folder for hot-reloading code changes
       - ./backend:/app/backend
+      - ./sql_app.db:/app/sql_app.db
       - ./sql_app.db:/app/sql_app.db
     environment:
       PYTHONUNBUFFERED: 1
